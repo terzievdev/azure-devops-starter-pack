@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: azds-api
+  namespace: azds
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: azds-api
+  template:
+    metadata:
+      labels:
+        app: azds-api
+    spec:
+      containers:
+        - name: api
+          image: azdsacr71531.azurecr.io/azds-api:dev
+          imagePullPolicy: Always
+          env:
+            - name: APP_SECRET_FILE
+              value: "/mnt/secrets/app-secret"
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: secrets-store
+              mountPath: "/mnt/secrets"
+              readOnly: true
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "azds-kv"
+

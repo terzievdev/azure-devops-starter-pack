@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: azds-api-svc
+  namespace: azds
+spec:
+  type: LoadBalancer
+  selector:
+    app: azds-api
+  ports:
+    - port: 80
+      targetPort: 8000
